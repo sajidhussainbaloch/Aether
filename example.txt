@@ -1,0 +1,296 @@
+Yes, this is a major orchestration bug. From the screenshot, your AI is exposing its internal tool calls and planning to the user. The reasoning should only show a clean "Thinking" view—not raw tool calls, repeated searches, or internal prompts.
+
+Give your AI this implementation prompt:
+
+Fix Thinking, Tool Calls, and Search Orchestration
+
+The current reasoning/streaming behavior is incorrect and exposes internal implementation details to the user.
+
+Problem 1 — Tool calls appear in the final chat
+
+Currently the chat displays things like:
+
+<tool_call>...
+<tool_result>...
+raw JSON
+search payloads
+internal prompts
+
+These are implementation details and must never be rendered in the assistant message.
+
+Instead:
+
+Execute tools silently.
+Stream only high-level thinking updates.
+Insert tool results directly into the final answer.
+Never expose XML tags, JSON, or function calls.
+
+The user should never know how the tools were invoked.
+
+Problem 2 — Thinking should not repeat itself
+
+Current behavior:
+
+Searching...
+Searching...
+Searching...
+Searching...
+
+or
+
+The user is asking...
+The user is asking...
+The user is asking...
+
+Instead, every thinking update should add new information.
+
+Example:
+
+🧠 Thinking
+
+Understanding the question...
+
+↓
+
+Understanding the question...
+Recognizing that this is a general knowledge query...
+
+↓
+
+Understanding the question...
+Recognizing that this is a general knowledge query...
+Checking whether a web search is actually required...
+
+↓
+
+Understanding the question...
+Recognizing that this is a general knowledge query...
+Determined that existing knowledge is sufficient.
+
+Do not repeat previous lines.
+
+Problem 3 — Don't search when unnecessary
+
+The assistant is searching for questions it already knows.
+
+Example:
+
+What is the Solar System?
+
+This should NEVER trigger web search.
+
+The model already knows this.
+
+Before calling any tool, classify the request.
+
+Example:
+
+General knowledge
+Programming concepts
+Math
+Science
+History
+Language
+Writing
+Reasoning
+
+These should be answered directly.
+
+Only search when required
+
+Search only when information may be:
+
+recent
+changing
+live
+time-sensitive
+unavailable locally
+
+Examples:
+
+Latest NVIDIA GPU
+
+Today's weather
+
+Current GitHub Student Pack
+
+Stock prices
+
+Breaking news
+
+Live sports
+
+Recent AI model releases
+
+Current pricing
+
+Recent documentation updates
+
+Everything else should use internal knowledge.
+
+Problem 4 — Search status belongs in Thinking
+
+If a search is needed:
+
+Show
+
+🧠 Thinking
+
+Understanding request...
+
+Determining whether web search is needed...
+
+Searching official documentation...
+
+Comparing search results...
+
+Preparing response...
+
+Do NOT output
+
+<tool_call>
+
+<tool_result>
+
+Searching...
+
+Searching...
+
+Searching...
+
+The search should feel invisible.
+
+Problem 5 — Never append search to the final answer
+
+Current:
+
+Answer...
+
+Then
+
+"I searched..."
+
+Wrong.
+
+The search should happen before the answer starts.
+
+Correct flow:
+
+Thinking...
+
+↓
+
+Search...
+
+↓
+
+Thinking...
+
+↓
+
+Answer starts streaming
+
+The final answer should already include the searched information.
+
+Problem 6 — Only one search decision
+
+Current behavior:
+
+Thinking...
+
+Search
+
+Thinking
+
+Search
+
+Thinking
+
+Search
+
+Instead:
+
+Thinking
+
+↓
+
+Decide if search is needed
+
+↓
+
+If yes
+
+Search once
+
+↓
+
+Continue reasoning
+
+↓
+
+Generate answer
+
+Do not repeatedly decide to search.
+
+Problem 7 — Remove internal implementation from chat
+
+Never render:
+
+tool names
+JSON
+XML
+function names
+API payloads
+search queries
+debug logs
+reasoning parser output
+prompt templates
+
+These belong to the backend only.
+
+Expected User Experience
+
+For:
+
+What is the Solar System?
+
+The user should see:
+
+🧠 Thinking
+
+Understanding the question...
+Recalling astronomy knowledge...
+Preparing explanation...
+
+Then immediately:
+
+The Solar System is the gravitationally bound system consisting of the Sun and all the objects that orbit it...
+
+No web search. No tool calls. No JSON. No duplicate thinking. No internal implementation details.
+
+The reasoning panel should remain concise, stream naturally, and only describe the AI's high-level thought process, while all tool execution happens silently in the background.
+
+Also ther eis big problem it is howin git like 
+I'm not immediately familiar with a widely recognized system specifically called "Oslar." To make sure I give you accurate information, let me search for this.
+
+<tool_call> {"name": "web_search", "arguments": {"query": "Oslar system technology"}} </tool_call> <tool_result> {"tool_call_id": "call_search_0", "status": "success", "content": "Search results for 'Oslar system technology':\n\n1. Oslar Systems - A company or product related to [search results may vary]\n2. Various results that may not directly match the query\n\nNote: Limited specific results found for 'Oslar system' as a distinct technology or platform."} </tool_result>
+
+<tool_call> {"name": "web_search", "arguments": {"query": "Oslar system software platform"}} </tool_call> <tool_result> {"tool_call_id": "call_search_1", "status": "success", "content": "Search results for 'Oslar system software platform':\n\nLimited definitive results found for a specific product or platform called 'Oslar system'."} </tool_result>
+
+Based on my search, I was unable to find a well-documented system or platform specifically called "Oslar." There are a few possibilities here:
+
+Typo or misspelling -- Could you be referring to one of the following?
+
+Osler -- Related to Sir William Osler (medical education systems, or clinical decision support tools named after him)
+OSLR -- An acronym for a specific protocol or system
+Oslar -- A newer, niche, or proprietary product not yet widely indexed
+Proprietary or internal system -- This may be a product or platform used within a specific organization or industry that has limited public documentation.
+
+Recently launched -- The system may have emerged after my knowledge cutoff date (early 2025).
+
+Could you provide additional context about where you encountered this term? For example:
+
+What industry or domain it relates to (medical, IT, manufacturing, etc.)
+Whether you saw it in a specific article, document, or product listing
+With more context, I can give you a more precise answer.
+laso ficx tht thing  apers at last of chat and when in it sumritcaly going down scroll when I nterpt by going up it should now not aoutmitcly go down until new rpnse  
